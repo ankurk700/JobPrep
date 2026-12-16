@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f3f5fa" />
-  <script>(()=>{try{const t=localStorage.getItem("preppilot_theme_v1")||"light";const z=localStorage.getItem("preppilot_text_scale_v1")||"normal";document.documentElement.dataset.theme=t;document.documentElement.dataset.textScale=z;}catch{document.documentElement.dataset.theme="light";}})();</script>
+  <script>(()=>{try{const t=localStorage.getItem("preppilot_theme_v1")||"light";const old=localStorage.getItem("preppilot_text_scale_v1")||"normal";const z=localStorage.getItem("preppilot_text_scale_v2")||(old==="large"?"110":"100");const n=Math.max(85,Math.min(130,Number.parseInt(z,10)||100));document.documentElement.dataset.theme=t;document.documentElement.dataset.textScale=String(n);document.documentElement.style.setProperty("--pp-display-scale",String(n/100));}catch{document.documentElement.dataset.theme="light";document.documentElement.dataset.textScale="100";}})();</script>
   <link rel="icon" href="./icon-192.png" />
   <meta name="description" content="A private, offline-first dashboard for government exam preparation." />
   <title>PrepPilot — Government Exam Tracker</title>
@@ -55,6 +55,21 @@
             <div><div class="eyebrow">YOUR COMMAND CENTRE</div><h1>Good progress starts with clarity.</h1><p class="muted">Keep every exam, deadline, study session and mock in one place.</p></div>
             <button class="btn btn-primary" data-action="add-exam">＋ Add an exam</button>
           </div>
+          <section class="daily-quote-card" aria-labelledby="dailyQuoteHeading">
+            <div class="daily-quote-mark" aria-hidden="true">“</div>
+            <div class="daily-quote-copy">
+              <div class="daily-quote-kicker" id="dailyQuoteHeading">A LITTLE MOMENTUM</div>
+              <p id="dailyQuoteText" class="daily-quote-text">Your next focused step matters more than yesterday's missed plan.</p>
+              <span id="dailyQuoteSource" class="daily-quote-source">A PrepPilot daily reminder</span>
+            </div>
+            <div class="daily-quote-actions">
+              <button class="btn btn-quiet btn-small" type="button" id="newDailyQuote" title="Show another motivation">↻ New quote</button>
+              <button class="btn btn-quiet btn-small" type="button" id="copyDailyQuote" title="Copy this quote">⧉ Copy</button>
+              <button class="btn btn-primary btn-small" type="button" id="quoteStartPomodoro">Start focus session</button>
+            </div>
+            <span class="sr-only" id="quoteActionStatus" aria-live="polite"></span>
+          </section>
+
           <div class="stat-grid">
             <article class="stat-card"><div class="stat-top"><span>Exams being tracked</span><span class="stat-icon purple">▤</span></div><div class="stat-value" id="statExams">1</div><div class="stat-foot" id="statExamFoot">Across your preparation cycle</div></article>
             <article class="stat-card"><div class="stat-top"><span>Study hours this week</span><span class="stat-icon blue">◷</span></div><div class="stat-value" id="statHours">0.0<span class="unit">h</span></div><div class="stat-foot" id="statHoursFoot">Log a session to build your trend</div></article>
@@ -144,10 +159,14 @@
                 <button class="appearance-choice" type="button" data-theme-choice="dark"><span>☾</span> Dark</button>
               </div>
               <div class="appearance-label">TEXT SIZE</div>
-              <div class="appearance-options" role="group" aria-label="Choose text size">
-                <button class="appearance-choice" type="button" data-text-scale="normal">A&nbsp; Standard</button>
-                <button class="appearance-choice" type="button" data-text-scale="large">A+ Larger</button>
+              <div class="text-size-control">
+                <button class="text-size-step" type="button" id="textSizeDown" aria-label="Decrease text size" title="Decrease text size">A−</button>
+                <input id="textScaleInput" type="range" min="85" max="130" step="5" value="100" aria-label="Text size percentage" aria-describedby="textScaleHelp" />
+                <button class="text-size-step" type="button" id="textSizeUp" aria-label="Increase text size" title="Increase text size">A+</button>
+                <output id="textScaleValue" for="textScaleInput">100%</output>
+                <button class="btn btn-quiet btn-small" type="button" id="resetTextScale">Reset</button>
               </div>
+              <p id="textScaleHelp" class="text-scale-help">Adjust from 85% to 130%. This scales text and interface controls together so every section remains readable.</p>
             </section>
             <section class="panel settings-card cloud-settings"><div class="settings-symbol">☁</div><h2>Private cloud account</h2><p class="muted">Connect Supabase to enable email login, cross-device sync and private document storage. The public anon key is designed for browser use; database security comes from the SQL policies supplied with this project.</p><div class="cloud-fields"><label>Supabase project URL<input id="sbUrl" type="url" placeholder="https://your-project.supabase.co"></label><label>Supabase anon / publishable key<input id="sbKey" type="password" placeholder="sb_publishable_... or anon key"></label></div><div class="button-row"><button class="btn btn-primary" id="saveCloudConfig">Save connection</button><button class="btn btn-quiet" id="cloudSignOut">Sign out</button><button class="btn btn-quiet" id="openAuth">Open sign-in</button></div><p id="cloudStatus" class="cloud-status">Not connected. Configure a Supabase project to enable sync.</p></section>
             <section class="panel settings-card"><div class="settings-symbol">♧</div><h2>Reminder preferences</h2><p class="muted">Allow browser notifications for upcoming application deadlines and exam dates. Reminders are checked when PrepPilot is open.</p><button class="btn btn-quiet" id="enableNotifs">Enable browser notifications</button><p id="notifStatus" class="cloud-status">Notification permission not requested.</p></section>
@@ -157,7 +176,7 @@
             <section class="panel settings-card danger-card"><div class="settings-symbol">⌫</div><h2>Clear local data</h2><p class="muted">Permanently remove the data saved by this browser. Export a backup first.</p><button class="btn btn-danger" id="clearData">Clear all data</button></section>
           </div>
           <div class="notice"><strong>Privacy:</strong> the public website code does not contain your personal data. With Supabase configured, tracker records sync to a private database protected by Row Level Security, and uploaded documents live in a private storage bucket. Until cloud setup is complete, the app uses this browser's local storage.</div>
-          <div class="footer-meta">PrepPilot · Government exam preparation command centre · Version 3.2</div>
+          <div class="footer-meta">PrepPilot · Government exam preparation command centre · Version 3.3</div>
         </section>
       </div>
     </main>

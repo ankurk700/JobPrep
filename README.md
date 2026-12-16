@@ -1,4 +1,4 @@
-# PrepPilot v3.2 — Government Exam Preparation Command Centre
+# PrepPilot v3.3 — Government Exam Preparation Command Centre
 
 PrepPilot is a desktop-first, responsive tracker for government recruitment and competitive examinations across India. It can remain hosted on GitHub Pages. Personal records are stored locally until Supabase is connected; with Supabase configured, a private user account syncs the tracker across browsers and devices.
 
