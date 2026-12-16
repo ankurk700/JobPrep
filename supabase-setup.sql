@@ -31,6 +31,14 @@ create policy "Users can view their own exam documents" on public.exam_documents
 create policy "Users can add their own exam documents" on public.exam_documents for insert to authenticated with check (auth.uid() = user_id);
 create policy "Users can delete their own exam documents" on public.exam_documents for delete to authenticated using (auth.uid() = user_id);
 
+-- Table privileges are separate from RLS policies. Grant only the operations
+-- PrepPilot needs to the authenticated role; RLS still restricts each row to auth.uid().
+revoke all on table public.user_data from anon, public;
+revoke all on table public.exam_documents from anon, public;
+grant usage on schema public to authenticated;
+grant select, insert, update on table public.user_data to authenticated;
+grant select, insert, delete on table public.exam_documents to authenticated;
+
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('admit-cards', 'admit-cards', false, 12582912, array['application/pdf','image/jpeg','image/png'])
 on conflict (id) do update set public = false, file_size_limit = 12582912, allowed_mime_types = excluded.allowed_mime_types;

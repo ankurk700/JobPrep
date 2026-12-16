@@ -7,14 +7,60 @@
  const gate=(show)=>$('#authGate')?.classList.toggle('hidden',!show);
  const getLocal=()=>{try{return JSON.parse(localStorage.getItem(DATA_KEY)||'{}')}catch{return {}}};
  const getCloudPayload=()=>{let p={...getLocal()};try{p._pomodoro=JSON.parse(localStorage.getItem('preppilot_pomodoro_v1')||'{"sessions":[]}')}catch{p._pomodoro={sessions:[]}}try{p._advanced=JSON.parse(localStorage.getItem('preppilot_advanced_v3')||'null')||{settings:{reminderLeadDays:[14,7,3,1,0],browserNotifications:false},notificationHistory:[]}}catch{p._advanced={settings:{reminderLeadDays:[14,7,3,1,0],browserNotifications:false},notificationHistory:[]}}return p};
- const boot=()=>{const c=config();if(!c?.url||!c?.key||!window.supabase?.createClient){gate(true);return}client=window.supabase.createClient(c.url,c.key);$('#sbUrl').value=c.url;$('#sbKey').value=c.key;client.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;loadCloud()}else gate(true)});client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;gate(true)}else if(event==='SIGNED_IN'&&session?.user){user=session.user;loadCloud()}})};
- async function loadCloud(){if(!client||!user)return;status('Loading your private account…');const {data,error}=await client.from('user_data').select('payload').eq('user_id',user.id).maybeSingle();if(error){status('Database setup needed: run the supplied SQL setup file in Supabase. '+error.message);gate(false);return}let changed=false;if(data?.payload){const cloudPayload={...data.payload};const pomo=cloudPayload._pomodoro;delete cloudPayload._pomodoro;const advanced=cloudPayload._advanced;delete cloudPayload._advanced;const incoming=JSON.stringify(cloudPayload);if(localStorage.getItem(DATA_KEY)!==incoming){localStorage.setItem(DATA_KEY,incoming);changed=true}if(pomo&&localStorage.getItem('preppilot_pomodoro_v1')!==JSON.stringify(pomo)){localStorage.setItem('preppilot_pomodoro_v1',JSON.stringify(pomo));changed=true}if(advanced&&localStorage.getItem('preppilot_advanced_v3')!==JSON.stringify(advanced)){localStorage.setItem('preppilot_advanced_v3',JSON.stringify(advanced));changed=true}}else{const payload=getCloudPayload();const {error:upErr}=await client.from('user_data').upsert({user_id:user.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(upErr)status('Could not initialise cloud data: '+upErr.message)}
- ready=true;localOnly=false;gate(false);status('Connected · signed in as '+user.email);loadDocs();if(window.location.search.includes('auth=confirm'))history.replaceState({},'',location.pathname);if(changed)location.reload();}
+ let cloudLoadInProgress=false;
+ async function activateSession(session){
+  if(!session?.user)return;
+  if(user?.id===session.user.id&&(ready||cloudLoadInProgress))return;
+  user=session.user;
+  gate(false);
+  cloudLoadInProgress=true;
+  try{await loadCloud()}finally{cloudLoadInProgress=false}
+ }
+ const boot=async()=>{
+  // Keep the page unobstructed while Supabase restores the persisted session.
+  gate(false);
+  const c=config();
+  if(!c?.url||!c?.key||!window.supabase?.createClient){gate(true);return}
+  client=window.supabase.createClient(c.url,c.key);
+  if($('#sbUrl'))$('#sbUrl').value=c.url;
+  if($('#sbKey'))$('#sbKey').value=c.key;
+  // Subscribe without awaiting Supabase requests inside the auth callback.
+  client.auth.onAuthStateChange((event,session)=>{
+   if(event==='SIGNED_OUT'){user=null;ready=false;cloudLoadInProgress=false;gate(true)}
+   else if(event==='SIGNED_IN'&&session?.user){setTimeout(()=>activateSession(session),0)}
+  });
+  const {data,error}=await client.auth.getSession();
+  if(error){status('Could not restore sign-in session: '+error.message);gate(true);return}
+  if(data?.session)await activateSession(data.session);else gate(true);
+ };
+ async function loadCloud(){
+  if(!client||!user)return;
+  status('Loading your private account…');
+  const {data,error}=await client.from('user_data').select('payload').eq('user_id',user.id).maybeSingle();
+  if(error){ready=false;status('Database permission/setup error: '+error.message+' Run supabase-permissions-fix.sql in the Supabase SQL Editor.');return}
+  let changed=false;
+  if(data?.payload){
+   const cloudPayload={...data.payload};
+   const pomo=cloudPayload._pomodoro;delete cloudPayload._pomodoro;
+   const advanced=cloudPayload._advanced;delete cloudPayload._advanced;
+   const incoming=JSON.stringify(cloudPayload);
+   if(localStorage.getItem(DATA_KEY)!==incoming){localStorage.setItem(DATA_KEY,incoming);changed=true}
+   if(pomo&&localStorage.getItem('preppilot_pomodoro_v1')!==JSON.stringify(pomo)){localStorage.setItem('preppilot_pomodoro_v1',JSON.stringify(pomo));changed=true}
+   if(advanced&&localStorage.getItem('preppilot_advanced_v3')!==JSON.stringify(advanced)){localStorage.setItem('preppilot_advanced_v3',JSON.stringify(advanced));changed=true}
+  }else{
+   const payload=getCloudPayload();
+   const {error:upErr}=await client.from('user_data').upsert({user_id:user.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+   if(upErr){ready=false;status('Could not initialise cloud data: '+upErr.message+' Check table grants and RLS policies.');return}
+  }
+  ready=true;localOnly=false;gate(false);status('Connected · signed in as '+user.email);loadDocs();
+  if(window.location.search.includes('auth=confirm'))history.replaceState({},'',location.pathname);
+  if(changed)location.reload();
+ }
  async function sync(){if(!ready||!client||!user)return;const {error}=await client.from('user_data').upsert({user_id:user.id,payload:getCloudPayload(),updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)status('Sync issue: '+error.message);else status('All changes synced · '+new Date().toLocaleTimeString());}
  // Observe writes made by the original PrepPilot app without changing its existing data model.
  const originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){originalSet.call(this,k,v);if((k===DATA_KEY||k==='preppilot_pomodoro_v1'||k==='preppilot_advanced_v3')&&ready){clearTimeout(syncTimer);syncTimer=setTimeout(sync,900)}};
  $('#saveCloudConfig')?.addEventListener('click',()=>{const url=$('#sbUrl').value.trim().replace(/\/$/,''),key=$('#sbKey').value.trim();if(!/^https:\/\/.+\.supabase\.co$/.test(url)||key.length<20){status('Enter a valid Supabase project URL and anon/publishable key.');return}localStorage.setItem(CFG_KEY,JSON.stringify({url,key}));client=window.supabase.createClient(url,key);gate(true);$('#authMessage').textContent='Supabase connected. Sign in or create your private account.';status('Connection saved. Create your account or sign in.');});
- $('#authLogin')?.addEventListener('click',async()=>{if(!client){status('First continue in local mode, then configure Supabase in Data & settings.');return}const {data,error}=await client.auth.signInWithPassword({email:$('#authEmail').value.trim(),password:$('#authPassword').value});if(error)status(error.message);else{user=data.user;await loadCloud()}});
+ $('#authLogin')?.addEventListener('click',async()=>{if(!client){status('Configure Supabase in Data & settings before signing in.');return}const button=$('#authLogin');button.disabled=true;status('Signing in…');try{const {data,error}=await client.auth.signInWithPassword({email:$('#authEmail').value.trim(),password:$('#authPassword').value});if(error)status(error.message);else await activateSession(data.session)}catch(e){status('Sign-in failed: '+(e?.message||String(e)))}finally{button.disabled=false}});
  $('#authSignup')?.addEventListener('click',async()=>{if(!client){status('First configure Supabase in Data & settings.');return}const {data,error}=await client.auth.signUp({email:$('#authEmail').value.trim(),password:$('#authPassword').value,options:{emailRedirectTo:location.origin+location.pathname}});if(error)status(error.message);else status(data.session?'Account created. Signing in…':'Check your email to confirm your account, then return here to sign in.');});
  $('#useLocalMode')?.addEventListener('click',()=>{localOnly=true;gate(false);status('Local-only mode. Configure Supabase in Data & settings for cross-device sync.')});
  $('#openAuth')?.addEventListener('click',()=>gate(true));
@@ -29,5 +75,5 @@
  async function reminders(){if(!('Notification'in window)||Notification.permission!=='granted')return;let d=getLocal(),today=new Date();today.setHours(0,0,0,0);const shownKey='preppilot_reminders_'+today.toISOString().slice(0,10);if(localStorage.getItem(shownKey))return;const alerts=[];(d.exams||[]).forEach(e=>[['Application deadline',e.applicationEnd],['Exam date',e.examDate],['Admit card expected',e.admitExpected]].forEach(([label,date])=>{if(!date)return;const n=Math.round((new Date(date+'T00:00:00')-today)/86400000);if(n>=0&&n<=7)alerts.push(`${e.name}: ${label} ${n===0?'is today':`in ${n} day(s)`}`)}));if(alerts.length)new Notification('PrepPilot reminders',{body:alerts.slice(0,4).join('\n')});localStorage.setItem(shownKey,'1')}
  $('#enableNotifs')?.addEventListener('click',async()=>{if(!('Notification'in window)){$('#notifStatus').textContent='This browser does not support notifications.';return}const p=await Notification.requestPermission();$('#notifStatus').textContent=p==='granted'?'Notifications enabled. PrepPilot checks reminders when the site is open.':'Notification permission: '+p});
  document.addEventListener('click',e=>{if(e.target.closest('[data-view="exams"]'))setTimeout(loadDocs,100)});setTimeout(()=>{loadDocs();reminders()},1200);setInterval(reminders,6*60*60*1000);
- boot();
+ boot().catch(e=>{status('PrepPilot could not initialise Supabase: '+(e?.message||String(e)));gate(true)});
 })();

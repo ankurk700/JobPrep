@@ -11,6 +11,7 @@ PrepPilot is a desktop-first, responsive tracker for government recruitment and 
 - **Deadlines & calendar tab:** chronological milestone list, overdue and upcoming filters, and export to an `.ics` calendar file for Google Calendar, Outlook, Apple Calendar or other calendar software.
 - **Notification centre:** in-app reminder history, configurable reminder lead times (30, 14, 7, 3, 1 days and the day of the event), mark-as-read and clear-read controls.
 - **Desktop / phone browser notifications:** after permission is granted, notifications can appear as OS-level browser notifications while PrepPilot is open. This build does not yet include a server-side push scheduler, so it cannot guarantee alerts while the website/browser is fully closed.
+- **Authentication startup:** the login overlay remains hidden while the browser restores its Supabase session, preventing a flash of the login page on normal refresh.
 - **Installable desktop PWA:** an install prompt is shown where supported by the browser. The same site remains responsive on mobile.
 - Existing Supabase email/password sign-in, private cloud sync, private exam document storage, syllabus, study log, Pomodoro timer, mock-test analysis, planner and backups are retained.
 
@@ -22,7 +23,7 @@ PrepPilot is a desktop-first, responsive tracker for government recruitment and 
 4. Commit and push the changes. GitHub Pages will redeploy automatically.
 5. Reload the hosted site. If the previous version remains cached, close the installed PWA/site tab, reopen the site, and hard-refresh once. The service-worker cache has been versioned for v3.
 
-## Supabase setup (v2/v3)
+## Supabase setup (v2/v3/v3.1)
 
 The existing Supabase schema is sufficient for v3: the new fields and reminder settings are saved in the private `user_data.payload` JSONB record, so no new SQL migration is required if the v2 SQL has already been applied.
 
