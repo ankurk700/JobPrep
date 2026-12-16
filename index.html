@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101827" />
+  <link rel="icon" href="./icon-192.png" />
+  <meta name="description" content="A private, offline-first dashboard for government exam preparation." />
+  <title>PrepPilot — Government Exam Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+</head>
+<body>
+  <datalist id="examCategorySuggestions"><option>UPSC & Central Civil Services</option><option>State Public Service Commissions</option><option>SSC</option><option>Banking & Insurance</option><option>Railways</option><option>Defence Services</option><option>CAPF & Police</option><option>Teaching & Education</option><option>Regulatory Bodies</option><option>PSU & Engineering</option><option>Judiciary & Law</option><option>State Government</option><option>Research & Fellowship</option><option>Other / Unclassified</option></datalist>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">P</div>
+        <div><div class="brand-name">PrepPilot</div><div class="brand-sub">YOUR PREP, IN CONTROL</div></div>
+      </div>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
+        <button class="nav-item" data-view="exams"><span class="nav-icon">▤</span> Exam tracker <span class="nav-count" id="examNavCount">1</span></button>
+        <button class="nav-item" data-view="syllabus"><span class="nav-icon">▧</span> Syllabus</button>
+        <button class="nav-item" data-view="study"><span class="nav-icon">◷</span> Study log</button>
+        <button class="nav-item" data-view="pomodoro"><span class="nav-icon">◉</span> Pomodoro</button>
+        <button class="nav-item" data-view="mocks"><span class="nav-icon">▥</span> Mock tests</button>
+        <button class="nav-item" data-view="planner"><span class="nav-icon">☷</span> Task planner</button>
+        <button class="nav-item" data-view="deadlines"><span class="nav-icon">▦</span> Deadlines & calendar</button>
+        <button class="nav-item" data-view="notifications"><span class="nav-icon">♧</span> Notifications <span class="nav-count" id="notificationNavCount">0</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-card"><div class="privacy-icon">⌑</div><div><strong>Your data stays yours</strong><p>Private cloud sync when connected. Back up regularly.</p></div></div>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Data & settings</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="currentSection">Overview</strong></div>
+        <div class="top-actions">
+          <span class="today-label" id="todayLabel"></span>
+          <button class="btn btn-quiet btn-small" id="installApp" hidden>Install app</button><button class="btn btn-quiet btn-small" id="exportTop">↧ <span>Backup</span></button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="view active" id="view-overview">
+          <div class="page-heading">
+            <div><div class="eyebrow">YOUR COMMAND CENTRE</div><h1>Good progress starts with clarity.</h1><p class="muted">Keep every exam, deadline, study session and mock in one place.</p></div>
+            <button class="btn btn-primary" data-action="add-exam">＋ Add an exam</button>
+          </div>
+          <div class="stat-grid">
+            <article class="stat-card"><div class="stat-top"><span>Exams being tracked</span><span class="stat-icon purple">▤</span></div><div class="stat-value" id="statExams">1</div><div class="stat-foot" id="statExamFoot">Across your preparation cycle</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Study hours this week</span><span class="stat-icon blue">◷</span></div><div class="stat-value" id="statHours">0.0<span class="unit">h</span></div><div class="stat-foot" id="statHoursFoot">Log a session to build your trend</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Syllabus completed</span><span class="stat-icon green">✓</span></div><div class="stat-value" id="statSyllabus">0<span class="unit">%</span></div><div class="progress-track"><span id="overallProgressBar" style="width:0%"></span></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Mocks attempted</span><span class="stat-icon amber">▥</span></div><div class="stat-value" id="statMocks">0</div><div class="stat-foot" id="statMockFoot">Average score: —</div></article>
+          </div>
+
+          <div class="overview-grid">
+            <section class="panel main-panel">
+              <div class="panel-heading"><div><h2>Exam timeline</h2><p class="muted">The next important dates across your exams.</p></div><button class="text-button" data-nav="exams">View all exams ↗</button></div>
+              <div id="timelineList" class="timeline-list"></div>
+            </section>
+            <section class="panel focus-panel">
+              <div class="panel-heading"><div><h2>Preparation snapshot</h2><p class="muted">A quick view of your momentum.</p></div></div>
+              <div id="subjectSnapshot" class="snapshot-list"></div>
+              <div class="snapshot-footer"><span>Study time logged</span><strong id="totalStudyHours">0.0 h</strong></div>
+              <div class="snapshot-footer"><span>Tasks completed</span><strong id="completedTasks">0 / 0</strong></div>
+            </section>
+          </div>
+
+          <div class="bottom-grid">
+            <section class="panel"><div class="panel-heading"><div><h2>Recent study activity</h2><p class="muted">Your latest logged sessions.</p></div><button class="text-button" data-nav="study">Open study log ↗</button></div><div id="recentStudy" class="compact-list empty-state">No study sessions yet. Add your first session.</div></section>
+            <section class="panel"><div class="panel-heading"><div><h2>Upcoming actions</h2><p class="muted">Deadlines and tasks that need attention.</p></div><button class="text-button" data-nav="planner">Open planner ↗</button></div><div id="upcomingActions" class="compact-list empty-state">Nothing due yet. Add tasks or exam dates.</div></section>
+          </div>
+        </section>
+
+        <section class="view" id="view-exams">
+          <div class="page-heading"><div><div class="eyebrow">APPLICATIONS & IMPORTANT DATES</div><h1>Exam tracker</h1><p class="muted">Track notifications, applications, admit cards, exam dates and results.</p></div><button class="btn btn-primary" data-action="add-exam">＋ Add an exam</button></div>
+          <div id="applicationPipelineSummary" class="application-pipeline-summary"></div>
+          <div class="toolbar"><div class="search-wrap">⌕ <input id="examSearch" placeholder="Search exams, bodies, categories or states" /></div><select id="examStatusFilter" aria-label="Filter preparation status"><option value="all">All preparation statuses</option><option>Planning</option><option>In progress</option><option>Revision</option><option>On hold</option><option>Completed</option></select><select id="examCategoryFilter" aria-label="Filter recruitment category"><option value="all">All exam categories</option></select><select id="applicationStatusFilter" aria-label="Filter application status"><option value="all">All application statuses</option><option>Not applied</option><option>Not started</option><option>Notification awaited</option><option>Applications open</option><option>Drafting application</option><option>Submitted — fee pending</option><option>Applied — payment complete</option><option>Correction window open</option><option>Admit card released</option><option>Exam completed</option><option>Result awaited</option><option>Result declared</option><option>Not eligible</option><option>Withdrawn</option></select></div>
+          <div class="table-wrap"><table><thead><tr><th>EXAM / STAGE</th><th>EXAM DATE</th><th>APPLICATION</th><th>ADMIT CARD</th><th>PREP STATUS</th><th>PRIORITY</th><th></th></tr></thead><tbody id="examTableBody"></tbody></table><div id="examEmpty" class="table-empty hidden">No exams match your search. Add an exam to start tracking.</div></div>
+          <section class="panel doc-panel"><div class="panel-heading"><div><h2>Exam documents & admit cards</h2><p class="muted">Upload admit cards, application receipts and notification PDFs. Files are private to your account.</p></div></div><div class="doc-upload-row"><select id="docExamSelect" aria-label="Choose exam for document"></select><select id="docType"><option>Admit card</option><option>Application form</option><option>Payment receipt</option><option>Notification</option><option>Answer key</option><option>Scorecard</option><option>Call letter</option><option>Certificate</option><option>Other</option></select><input id="docFile" type="file" accept=".pdf,.jpg,.jpeg,.png"/><button class="btn btn-primary" id="uploadDoc">Upload document</button></div><div id="docList" class="doc-list"><div class="empty-state">Sign in and connect Supabase to upload private files.</div></div></section>
+          <p class="helper-note">Dates are manually maintained by you. Always verify official notifications on the recruiting body's website.</p>
+        </section>
+
+        <section class="view" id="view-deadlines">
+          <div class="page-heading"><div><div class="eyebrow">ONE SOURCE OF TRUTH FOR IMPORTANT DATES</div><h1>Deadlines & calendar</h1><p class="muted">Application windows, correction dates, admit cards, examinations and results across every government recruitment category.</p></div><button class="btn btn-quiet" id="exportCalendar">Export calendar (.ics)</button></div>
+          <div class="toolbar"><select id="deadlineRange"><option value="all">All milestones</option><option value="30">Next 30 days</option><option value="90">Next 90 days</option><option value="overdue">Overdue dates</option></select><select id="deadlineType"><option value="all">All event types</option><option>Notification</option><option>Application opens</option><option>Application deadline</option><option>Correction deadline</option><option>Admit card expected</option><option>Admit card released</option><option>Exam date</option><option>Next stage / interview</option><option>Expected result</option><option>Result declared</option></select><div class="toolbar-spacer"></div><span class="mini-summary" id="deadlineSummary">0 dates</span></div>
+          <div id="deadlineGroups" class="deadline-groups"></div>
+        </section>
+        <section class="view" id="view-notifications">
+          <div class="page-heading"><div><div class="eyebrow">NEVER MISS AN IMPORTANT MILESTONE</div><h1>Notification centre</h1><p class="muted">In-app reminders and desktop / phone browser notifications based on the dates you enter.</p></div><button class="btn btn-quiet" id="markAllRead">Mark all as read</button></div>
+          <section class="panel notification-settings-panel"><div class="panel-heading"><div><h2>Reminder preferences</h2><p class="muted">Choose how early you want to be reminded before each tracked milestone.</p></div></div><div id="reminderLeadSettings" class="reminder-lead-settings"></div><div class="notification-controls"><label class="toggle-line"><input type="checkbox" id="browserNotificationToggle"> Desktop / phone notifications while PrepPilot is open</label><button class="btn btn-primary btn-small" id="requestNotificationPermission">Enable browser notifications</button><button class="btn btn-quiet btn-small" id="testNotification">Send test notification</button></div><p class="helper-note" id="browserNotificationStatus">In-app reminders work whenever you open PrepPilot. Browser notifications require permission and a supported browser.</p></section>
+          <section class="panel notification-list-panel"><div class="panel-heading"><div><h2>Recent reminders</h2><p class="muted">Generated from your application and exam dates.</p></div><button class="text-button" id="clearReadNotifications">Clear read</button></div><div id="notificationList" class="notification-list"></div></section>
+        </section>
+        <section class="view" id="view-syllabus">
+          <div class="page-heading"><div><div class="eyebrow">TOPIC-BY-TOPIC CONTROL</div><h1>Syllabus tracker</h1><p class="muted">Break the syllabus into manageable topics and track mastery, not just completion.</p></div><button class="btn btn-primary" data-action="add-topic">＋ Add a topic</button></div>
+          <div class="toolbar"><select id="syllabusExamFilter" aria-label="Filter syllabus by exam"></select><select id="topicStatusFilter" aria-label="Filter topics"><option value="all">All topic statuses</option><option>Not started</option><option>In progress</option><option>Revision</option><option>Done</option></select><div class="toolbar-spacer"></div><div class="mini-summary" id="syllabusSummary">0 topics</div></div>
+          <div id="syllabusGroups" class="syllabus-groups"></div>
+        </section>
+
+        <section class="view" id="view-study">
+          <div class="page-heading"><div><div class="eyebrow">CONSISTENCY OVER INTENSITY</div><h1>Study log</h1><p class="muted">Record focused hours, Pomodoros and what you actually covered.</p></div><button class="btn btn-primary" data-action="add-study">＋ Log a session</button></div>
+          <div class="stat-grid three-stats"><article class="stat-card"><div class="stat-top"><span>Total focused time</span><span class="stat-icon blue">◷</span></div><div class="stat-value" id="studyTotal">0.0<span class="unit">h</span></div><div class="stat-foot">Across all logged days</div></article><article class="stat-card"><div class="stat-top"><span>This week's time</span><span class="stat-icon purple">▦</span></div><div class="stat-value" id="studyWeek">0.0<span class="unit">h</span></div><div class="stat-foot">Monday to Sunday</div></article><article class="stat-card"><div class="stat-top"><span>Pomodoros completed</span><span class="stat-icon green">◉</span></div><div class="stat-value" id="studyPomodoros">0</div><div class="stat-foot">Total focus blocks logged</div></article></div>
+          <section class="panel"><div class="panel-heading"><div><h2>Last 7 days</h2><p class="muted">Hours recorded per day.</p></div></div><div id="weeklyChart" class="weekly-chart"></div></section>
+          <section class="panel table-panel"><div class="panel-heading"><div><h2>Study sessions</h2><p class="muted">Your logbook, newest first.</p></div><button class="btn btn-quiet btn-small" id="exportStudyCsv">Export CSV</button></div><div class="table-wrap inner-table"><table><thead><tr><th>DATE</th><th>EXAM</th><th>SUBJECT / TOPIC</th><th>HOURS</th><th>POMODOROS</th><th>NOTES</th><th></th></tr></thead><tbody id="studyTableBody"></tbody></table><div id="studyEmpty" class="table-empty">No sessions recorded yet.</div></div></section>
+        </section>
+
+
+        <section class="view" id="view-pomodoro">
+          <div class="page-heading"><div><div class="eyebrow">FOCUSED WORK, INTENTIONAL BREAKS</div><h1>Pomodoro focus room</h1><p class="muted">Run focused sessions, record completed cycles and review your consistency.</p></div></div>
+          <div class="pomo-layout"><section class="panel pomo-main"><div class="pomo-mode" id="pomoMode">FOCUS SESSION</div><div class="pomo-clock" id="pomoClock">25:00</div><div class="pomo-progress"><span id="pomoProgress"></span></div><div class="pomo-context"><input id="pomoSubject" placeholder="Subject / exam (optional)"/><input id="pomoNote" placeholder="Session intention (optional)"/></div><div class="pomo-controls"><button class="btn btn-primary" id="pomoStart">Start focus</button><button class="btn btn-quiet" id="pomoReset">Reset</button><button class="btn btn-quiet" id="pomoSkip">Skip</button></div><div class="pomo-cycle" id="pomoCycle">Cycle 1 of 4</div><div class="pomo-settings"><label>Focus <select id="pomoFocus"><option value="25">25 min</option><option value="50">50 min</option><option value="45">45 min</option><option value="30">30 min</option></select></label><label>Short break <select id="pomoShort"><option value="5">5 min</option><option value="10">10 min</option><option value="3">3 min</option></select></label><label>Long break <select id="pomoLong"><option value="15">15 min</option><option value="20">20 min</option><option value="10">10 min</option></select></label></div></section><section class="panel pomo-side"><div class="panel-heading"><div><h2>Today's focus</h2><p class="muted">Completed focus sessions</p></div></div><div class="pomo-today"><strong id="pomoTodayCount">0</strong><span>Pomodoros</span></div><div class="pomo-stats"><div><span>Focus time today</span><strong id="pomoTodayHours">0 min</strong></div><div><span>Total completed</span><strong id="pomoAllCount">0</strong></div><div><span>Current streak</span><strong id="pomoStreak">0 days</strong></div></div><div class="panel-heading pomo-chart-head"><div><h2>Last 7 days</h2><p class="muted">Focused minutes</p></div></div><div id="pomoChart" class="weekly-chart"></div></section></div>
+          <section class="panel pomo-history"><div class="panel-heading"><div><h2>Session history</h2><p class="muted">Completed focus blocks, with notes and linked exam.</p></div><button class="btn btn-quiet btn-small" id="pomoExport">Export CSV</button></div><div id="pomoHistory" class="compact-list empty-state">No Pomodoros completed yet.</div></section>
+        </section>
+
+        <section class="view" id="view-mocks">
+          <div class="page-heading"><div><div class="eyebrow">MEASURE, REVIEW, IMPROVE</div><h1>Mock tests</h1><p class="muted">Track scores and analyse performance over time.</p></div><button class="btn btn-primary" data-action="add-mock">＋ Add a mock</button></div>
+          <div class="stat-grid three-stats"><article class="stat-card"><div class="stat-top"><span>Mocks attempted</span><span class="stat-icon purple">▥</span></div><div class="stat-value" id="mockTotal">0</div><div class="stat-foot">Across all exams</div></article><article class="stat-card"><div class="stat-top"><span>Average score</span><span class="stat-icon blue">⌁</span></div><div class="stat-value" id="mockAverage">—</div><div class="stat-foot">Percentage of maximum marks</div></article><article class="stat-card"><div class="stat-top"><span>Best score</span><span class="stat-icon green">↗</span></div><div class="stat-value" id="mockBest">—</div><div class="stat-foot">Percentage of maximum marks</div></article></div>
+          <section class="panel table-panel"><div class="panel-heading"><div><h2>Mock-test history</h2><p class="muted">Include a short review so every mock leads to an improvement.</p></div><button class="btn btn-quiet btn-small" id="exportMocksCsv">Export CSV</button></div><div class="table-wrap inner-table"><table><thead><tr><th>DATE</th><th>EXAM</th><th>TEST</th><th>SCORE</th><th>%</th><th>PERCENTILE</th><th>REVIEW</th><th></th></tr></thead><tbody id="mockTableBody"></tbody></table><div id="mockEmpty" class="table-empty">No mock tests recorded yet.</div></div></section>
+        </section>
+
+        <section class="view" id="view-planner">
+          <div class="page-heading"><div><div class="eyebrow">TURN INTENTIONS INTO ACTION</div><h1>Task planner</h1><p class="muted">Plan revision, applications, mock reviews and weekly priorities.</p></div><button class="btn btn-primary" data-action="add-task">＋ Add a task</button></div>
+          <div class="toolbar"><select id="taskFilter"><option value="all">All tasks</option><option value="open">Open tasks</option><option value="done">Completed tasks</option><option value="overdue">Overdue tasks</option></select><div class="toolbar-spacer"></div><div class="mini-summary" id="taskSummary">0 tasks</div></div>
+          <div id="taskList" class="task-list"></div>
+        </section>
+
+        <section class="view" id="view-settings">
+          <div class="page-heading"><div><div class="eyebrow">PORTABILITY & PRIVACY</div><h1>Data & settings</h1><p class="muted">Manage your private cloud account, notification preferences and portable backups.</p></div></div>
+          <div class="settings-grid">
+            <section class="panel settings-card cloud-settings"><div class="settings-symbol">☁</div><h2>Private cloud account</h2><p class="muted">Connect Supabase to enable email login, cross-device sync and private document storage. The public anon key is designed for browser use; database security comes from the SQL policies supplied with this project.</p><div class="cloud-fields"><label>Supabase project URL<input id="sbUrl" type="url" placeholder="https://your-project.supabase.co"></label><label>Supabase anon / publishable key<input id="sbKey" type="password" placeholder="sb_publishable_... or anon key"></label></div><div class="button-row"><button class="btn btn-primary" id="saveCloudConfig">Save connection</button><button class="btn btn-quiet" id="cloudSignOut">Sign out</button><button class="btn btn-quiet" id="openAuth">Open sign-in</button></div><p id="cloudStatus" class="cloud-status">Not connected. Configure a Supabase project to enable sync.</p></section>
+            <section class="panel settings-card"><div class="settings-symbol">♧</div><h2>Reminder preferences</h2><p class="muted">Allow browser notifications for upcoming application deadlines and exam dates. Reminders are checked when PrepPilot is open.</p><button class="btn btn-quiet" id="enableNotifs">Enable browser notifications</button><p id="notifStatus" class="cloud-status">Notification permission not requested.</p></section>
+            <section class="panel settings-card"><div class="settings-symbol">↧</div><h2>Export a full backup</h2><p class="muted">Download exams, syllabus topics, study sessions, mock tests and tasks as one JSON file.</p><button class="btn btn-primary" id="exportFull">Download backup</button></section>
+            <section class="panel settings-card"><div class="settings-symbol">↥</div><h2>Restore a backup</h2><p class="muted">Import a previous PrepPilot JSON backup. This replaces the data currently in this browser.</p><input type="file" id="importFile" accept=".json,application/json" class="file-input" /><button class="btn btn-quiet" id="importButton">Choose backup file</button></section>
+            <section class="panel settings-card"><div class="settings-symbol">▤</div><h2>Export individual tables</h2><p class="muted">Download CSV files for exams, syllabus, study sessions, mocks or tasks.</p><div class="button-row"><button class="btn btn-quiet btn-small" data-csv="exams">Exams CSV</button><button class="btn btn-quiet btn-small" data-csv="topics">Syllabus CSV</button><button class="btn btn-quiet btn-small" data-csv="study">Study CSV</button><button class="btn btn-quiet btn-small" data-csv="mocks">Mocks CSV</button><button class="btn btn-quiet btn-small" data-csv="tasks">Tasks CSV</button></div></section>
+            <section class="panel settings-card danger-card"><div class="settings-symbol">⌫</div><h2>Clear local data</h2><p class="muted">Permanently remove the data saved by this browser. Export a backup first.</p><button class="btn btn-danger" id="clearData">Clear all data</button></section>
+          </div>
+          <div class="notice"><strong>Privacy:</strong> the public website code does not contain your personal data. With Supabase configured, tracker records sync to a private database protected by Row Level Security, and uploaded documents live in a private storage bucket. Until cloud setup is complete, the app uses this browser's local storage.</div>
+          <div class="footer-meta">PrepPilot · Government exam preparation command centre · Version 3.0</div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="authGate" class="auth-gate"><div class="auth-card"><div class="brand-mark">P</div><div class="eyebrow">YOUR PRIVATE PREPARATION SPACE</div><h1>Welcome to PrepPilot</h1><p class="muted" id="authMessage">Connect your private Supabase project to sign in and sync across devices.</p><div class="auth-fields"><input id="authEmail" type="email" placeholder="Email address" autocomplete="email"><input id="authPassword" type="password" placeholder="Password" autocomplete="current-password"></div><div class="button-row"><button class="btn btn-primary" id="authLogin">Sign in</button><button class="btn btn-quiet" id="authSignup">Create account</button></div><p id="authFeedback" class="cloud-status"></p><button class="text-button" id="useLocalMode">Continue in this browser only</button></div></div>
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header"><div><div class="eyebrow" id="modalEyebrow">ADD DETAILS</div><h2 id="modalTitle">Add an exam</h2></div><button class="icon-button" id="closeModal" aria-label="Close dialog">×</button></div>
+      <form id="modalForm"><div id="modalFields" class="form-grid"></div><div class="modal-footer"><button type="button" class="btn btn-quiet" id="cancelModal">Cancel</button><button type="submit" class="btn btn-primary" id="saveModal">Save details</button></div></form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script><script src="pomodoro.js"></script><script src="cloud.js"></script><script src="advanced.js"></script>
+</body>
+</html>
