@@ -1,73 +1,61 @@
-# PrepPilot v2 — Government Exam Preparation Dashboard
+# PrepPilot v3 — Government Exam Preparation Command Centre
 
-A responsive, mobile-friendly exam preparation tracker. The project remains a static website and can continue to be hosted on GitHub Pages. Supabase is an optional backend for email/password authentication, private cloud sync, and private admit-card/document storage.
+PrepPilot is a desktop-first, responsive tracker for government recruitment and competitive examinations across India. It can remain hosted on GitHub Pages. Personal records are stored locally until Supabase is connected; with Supabase configured, a private user account syncs the tracker across browsers and devices.
 
-## What's new in v2
+## What's new in v3
 
-- **Private account:** Supabase email/password sign-up and sign-in.
-- **Cross-device sync:** exam records, syllabus, study logs, mocks, tasks, and Pomodoro history sync to a private per-user database row.
-- **Private exam documents:** upload PDF/JPG/PNG admit cards, application forms, receipts and notifications to a private Storage bucket. Files are opened through short-lived signed URLs.
-- **Exam countdowns:** remaining days to exam date and application deadline; deadlines within seven days are highlighted.
-- **Pomodoro focus room:** configurable focus/short/long sessions, pause/reset/skip, subject and intention notes, daily totals, streak, 7-day chart, history and CSV export.
-- **PWA support:** installable from a supported mobile browser and basic static-shell caching.
-- **Browser reminders:** application deadlines, expected admit-card dates and exam dates within seven days can trigger a browser notification when the app is open. This version does not provide guaranteed background push notifications while the browser is closed.
-- Existing overview, exam tracker, syllabus, study log, mock tests, planner, JSON backup/restore and CSV exports remain.
+- **Broad exam coverage:** UPSC and central services, State PSCs, SSC, banking and insurance, railways, defence, CAPF and police, teaching, regulatory bodies, PSU/engineering, judiciary, state government, research/fellowships and any custom category you type.
+- **Expanded exam/application records:** recruitment category, national/state level, state or region, recruitment year/cycle, conducting body, stage/papers, preparation status, priority, application status, submission date, registration number, fee status and amount, exam city/centre and reporting/shift details.
+- **More milestones:** notification date, application opening/deadline, correction-window deadline, admit-card expected/released dates, exam date and expected result date.
+- **Application pipeline:** quick counts for tracked exams, applications submitted, applications needing action and upcoming examinations; filter by preparation status, recruitment category and application status.
+- **Deadlines & calendar tab:** chronological milestone list, overdue and upcoming filters, and export to an `.ics` calendar file for Google Calendar, Outlook, Apple Calendar or other calendar software.
+- **Notification centre:** in-app reminder history, configurable reminder lead times (30, 14, 7, 3, 1 days and the day of the event), mark-as-read and clear-read controls.
+- **Desktop / phone browser notifications:** after permission is granted, notifications can appear as OS-level browser notifications while PrepPilot is open. This build does not yet include a server-side push scheduler, so it cannot guarantee alerts while the website/browser is fully closed.
+- **Installable desktop PWA:** an install prompt is shown where supported by the browser. The same site remains responsive on mobile.
+- Existing Supabase email/password sign-in, private cloud sync, private exam document storage, syllabus, study log, Pomodoro timer, mock-test analysis, planner and backups are retained.
 
 ## Deploy/update on GitHub Pages
 
-1. Download and extract this project.
-2. Replace the files in your existing GitHub repository with the contents of this folder (including `supabase-setup.sql`, `manifest.webmanifest`, icons and `sw.js`).
-3. Commit the changes. GitHub Pages will redeploy automatically.
-4. Open the site once on desktop and on your phone. On mobile, use the browser menu → **Add to Home Screen** / **Install app**.
-5. Use HTTPS (GitHub Pages provides HTTPS) for authentication, file uploads, notifications and PWA features.
+1. Download and extract the project ZIP.
+2. Back up the existing PrepPilot data using **Data & settings → Download backup**.
+3. Replace the files in your existing GitHub repository with the contents of this folder. Include `advanced.js`, `sw.js`, PWA icons, manifest, the Supabase SQL file and all existing JS/CSS/HTML assets.
+4. Commit and push the changes. GitHub Pages will redeploy automatically.
+5. Reload the hosted site. If the previous version remains cached, close the installed PWA/site tab, reopen the site, and hard-refresh once. The service-worker cache has been versioned for v3.
 
-## Configure Supabase (one-time)
+## Supabase setup (v2/v3)
 
-### 1. Create a project
+The existing Supabase schema is sufficient for v3: the new fields and reminder settings are saved in the private `user_data.payload` JSONB record, so no new SQL migration is required if the v2 SQL has already been applied.
 
-1. Create a free project at https://supabase.com/dashboard.
-2. In Project Settings → API (or API Keys), copy the **Project URL** and the **anon / publishable key**.
-3. Never put the `service_role` or secret key into this website. The browser must only use the public anon/publishable key.
+For a fresh project:
 
-### 2. Create private tables and Storage bucket
+1. Create a project at https://supabase.com/dashboard.
+2. Copy the Project URL and anon/publishable key from Project Settings → API.
+3. Open Supabase SQL Editor and run the complete `supabase-setup.sql` file.
+4. In PrepPilot, open **Data & settings → Private cloud account** and save the Project URL and anon/publishable key.
+5. Create an account or sign in. For one-person use, disable new user sign-ups in Supabase Auth after creating your own account.
+6. Use the same project URL, public key and account on any additional device/browser.
 
-1. In Supabase, open **SQL Editor** → **New query**.
-2. Open `supabase-setup.sql` from this project, copy the entire script into the SQL editor and run it.
-3. The script creates `user_data`, `exam_documents`, a private `admit-cards` bucket, and Row Level Security (RLS) policies. The policies restrict each signed-in user to rows and files belonging to their own auth user ID.
-4. Verify that RLS is enabled on both public tables and that the `admit-cards` bucket is not public.
+Never put the Supabase service-role key, database password or any secret key in GitHub or browser code. The public website source is visible; privacy comes from the database's Row Level Security policies and the private Storage bucket.
 
-### 3. Connect PrepPilot
+## Reminder behaviour and limitations
 
-1. Open your hosted PrepPilot URL.
-2. Choose **Continue in this browser only** to reach the dashboard the first time.
-3. Open **Data & settings → Private cloud account**.
-4. Paste the Supabase Project URL and anon/publishable key, then click **Save connection**.
-5. Sign up using your email and a strong password. If email confirmation is enabled in Supabase, confirm the email first, return to PrepPilot and sign in.
-6. Your existing local tracker data is copied to your new account when the cloud row is first created. If your account already has cloud data, that cloud data is loaded to this browser.
-7. Repeat the sign-in on your phone using the same project URL/key and account. Records and Pomodoro history will sync across devices.
+- In-app reminders are stored in your user data and shown in the Notification Centre.
+- The reminder engine checks tracked milestones when the page opens, returns to the foreground and periodically while the site is open.
+- You can select several reminder lead times. For each event, it chooses the next applicable threshold as the event approaches, avoiding a burst of all earlier reminders if you open PrepPilot late.
+- Browser/OS notifications require HTTPS (GitHub Pages provides this), a supported browser and notification permission. They are shown while the app is open.
+- `sw.js` includes a handler for incoming Web Push events, but no push delivery provider or scheduled server-side sender has been configured. True background push while the browser is closed is therefore **not active yet**. Do not rely on this build as the sole reminder for an application deadline.
+- Exam dates are user-maintained. Always verify every deadline and date against the official recruiting-body notification.
 
-### 4. Configure email confirmation URLs
+## Documents
 
-In Supabase → Authentication → URL Configuration, add your exact GitHub Pages URL to **Site URL** and **Redirect URLs**, for example `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/`. Do not use the example literally; enter your own hosted URL.
+The documents panel supports PDF/JPG/PNG files up to 12 MB and expects Supabase to be configured. The `admit-cards` Storage bucket is private. Files are viewed using short-lived signed URLs. Do not upload passwords, identity credentials or unnecessary sensitive documents.
 
-## Privacy and security notes
+## Backups and migration
 
-- GitHub Pages serves the application code publicly. It does not store your tracker records or uploaded admit cards.
-- The Supabase anon/publishable key is not a password. It is expected to be visible to browser clients. **RLS policies are the security boundary**; keep them enabled and do not add permissive public policies.
-- Never add a Supabase `service_role` key, database password, or other secret to the repository or browser settings.
-- Admit-card documents are stored in a **private** bucket. The app creates a temporary signed URL when you click View.
-- This is a single-user personal tracker design, but Supabase sign-up is open by default. If you want only one account, disable new user sign-ups in Supabase Authentication settings after creating your account.
-- Use the JSON backup in Data & settings regularly. Pomodoro sessions have a separate CSV export. Keep local backups somewhere safe.
-- If you already had records in v1, the first new account will upload the current browser's local data. Keep your v1 backup until you have confirmed the records are visible on another device.
-
-## Reminders: important limitation
-
-The current notification feature checks for upcoming dates when PrepPilot is open and permission has been granted. It is not a server-side scheduler and cannot guarantee notifications if the browser/app is closed or the phone suspends it. Reliable push notifications require a push subscription plus a server-side scheduled function/worker; that can be added as a separate upgrade.
+- v1/v2 backups can be imported from **Data & settings → Restore a backup**; the importer retains old fields and adds the new reminder settings with defaults.
+- Download JSON backups regularly. Calendar and table exports are separate from the JSON backup.
+- Pomodoro history is stored separately by the timer module and is included in Supabase sync; export it separately from the Pomodoro tab when you want a CSV copy.
 
 ## Run locally
 
-You can open `index.html` directly for local-only mode. For Supabase auth, PWA and notifications, serve the folder over localhost or HTTPS (for example with VS Code Live Server).
-
-## Exam information fields
-
-Each exam record can include conducting body, stage/papers, prep priority/status, notification date, application opening/deadline, application status, optional registration number, application fee, exam city/centre, shift/reporting time, exam date, admit-card expected/released dates, expected result date, official notification URL, application portal URL, admit-card URL and notes. Countdown badges appear beside exam and application deadline dates.
+Serve the directory on localhost (for example using VS Code Live Server). Supabase authentication, PWA and browser notifications require localhost or HTTPS rather than a plain network file path.

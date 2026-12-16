@@ -11,6 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
 </head>
 <body>
+  <datalist id="examCategorySuggestions"><option>UPSC & Central Civil Services</option><option>State Public Service Commissions</option><option>SSC</option><option>Banking & Insurance</option><option>Railways</option><option>Defence Services</option><option>CAPF & Police</option><option>Teaching & Education</option><option>Regulatory Bodies</option><option>PSU & Engineering</option><option>Judiciary & Law</option><option>State Government</option><option>Research & Fellowship</option><option>Other / Unclassified</option></datalist>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
@@ -26,9 +27,11 @@
         <button class="nav-item" data-view="pomodoro"><span class="nav-icon">◉</span> Pomodoro</button>
         <button class="nav-item" data-view="mocks"><span class="nav-icon">▥</span> Mock tests</button>
         <button class="nav-item" data-view="planner"><span class="nav-icon">☷</span> Task planner</button>
+        <button class="nav-item" data-view="deadlines"><span class="nav-icon">▦</span> Deadlines & calendar</button>
+        <button class="nav-item" data-view="notifications"><span class="nav-icon">♧</span> Notifications <span class="nav-count" id="notificationNavCount">0</span></button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="privacy-card"><div class="privacy-icon">⌑</div><div><strong>Your data stays yours</strong><p>Saved in this browser. Export a backup regularly.</p></div></div>
+        <div class="privacy-card"><div class="privacy-icon">⌑</div><div><strong>Your data stays yours</strong><p>Private cloud sync when connected. Back up regularly.</p></div></div>
         <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Data & settings</button>
       </div>
     </aside>
@@ -39,7 +42,7 @@
         <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="currentSection">Overview</strong></div>
         <div class="top-actions">
           <span class="today-label" id="todayLabel"></span>
-          <button class="btn btn-quiet btn-small" id="exportTop">↧ <span>Backup</span></button>
+          <button class="btn btn-quiet btn-small" id="installApp" hidden>Install app</button><button class="btn btn-quiet btn-small" id="exportTop">↧ <span>Backup</span></button>
         </div>
       </header>
 
@@ -77,12 +80,23 @@
 
         <section class="view" id="view-exams">
           <div class="page-heading"><div><div class="eyebrow">APPLICATIONS & IMPORTANT DATES</div><h1>Exam tracker</h1><p class="muted">Track notifications, applications, admit cards, exam dates and results.</p></div><button class="btn btn-primary" data-action="add-exam">＋ Add an exam</button></div>
-          <div class="toolbar"><div class="search-wrap">⌕ <input id="examSearch" placeholder="Search exams or conducting bodies" /></div><select id="examStatusFilter" aria-label="Filter exams"><option value="all">All preparation statuses</option><option>Planning</option><option>In progress</option><option>Revision</option><option>On hold</option><option>Completed</option></select></div>
+          <div id="applicationPipelineSummary" class="application-pipeline-summary"></div>
+          <div class="toolbar"><div class="search-wrap">⌕ <input id="examSearch" placeholder="Search exams, bodies, categories or states" /></div><select id="examStatusFilter" aria-label="Filter preparation status"><option value="all">All preparation statuses</option><option>Planning</option><option>In progress</option><option>Revision</option><option>On hold</option><option>Completed</option></select><select id="examCategoryFilter" aria-label="Filter recruitment category"><option value="all">All exam categories</option></select><select id="applicationStatusFilter" aria-label="Filter application status"><option value="all">All application statuses</option><option>Not applied</option><option>Not started</option><option>Notification awaited</option><option>Applications open</option><option>Drafting application</option><option>Submitted — fee pending</option><option>Applied — payment complete</option><option>Correction window open</option><option>Admit card released</option><option>Exam completed</option><option>Result awaited</option><option>Result declared</option><option>Not eligible</option><option>Withdrawn</option></select></div>
           <div class="table-wrap"><table><thead><tr><th>EXAM / STAGE</th><th>EXAM DATE</th><th>APPLICATION</th><th>ADMIT CARD</th><th>PREP STATUS</th><th>PRIORITY</th><th></th></tr></thead><tbody id="examTableBody"></tbody></table><div id="examEmpty" class="table-empty hidden">No exams match your search. Add an exam to start tracking.</div></div>
-          <section class="panel doc-panel"><div class="panel-heading"><div><h2>Exam documents & admit cards</h2><p class="muted">Upload admit cards, application receipts and notification PDFs. Files are private to your account.</p></div></div><div class="doc-upload-row"><select id="docExamSelect" aria-label="Choose exam for document"></select><select id="docType"><option>Admit card</option><option>Application form</option><option>Payment receipt</option><option>Notification</option><option>Other</option></select><input id="docFile" type="file" accept=".pdf,.jpg,.jpeg,.png"/><button class="btn btn-primary" id="uploadDoc">Upload document</button></div><div id="docList" class="doc-list"><div class="empty-state">Sign in and connect Supabase to upload private files.</div></div></section>
+          <section class="panel doc-panel"><div class="panel-heading"><div><h2>Exam documents & admit cards</h2><p class="muted">Upload admit cards, application receipts and notification PDFs. Files are private to your account.</p></div></div><div class="doc-upload-row"><select id="docExamSelect" aria-label="Choose exam for document"></select><select id="docType"><option>Admit card</option><option>Application form</option><option>Payment receipt</option><option>Notification</option><option>Answer key</option><option>Scorecard</option><option>Call letter</option><option>Certificate</option><option>Other</option></select><input id="docFile" type="file" accept=".pdf,.jpg,.jpeg,.png"/><button class="btn btn-primary" id="uploadDoc">Upload document</button></div><div id="docList" class="doc-list"><div class="empty-state">Sign in and connect Supabase to upload private files.</div></div></section>
           <p class="helper-note">Dates are manually maintained by you. Always verify official notifications on the recruiting body's website.</p>
         </section>
 
+        <section class="view" id="view-deadlines">
+          <div class="page-heading"><div><div class="eyebrow">ONE SOURCE OF TRUTH FOR IMPORTANT DATES</div><h1>Deadlines & calendar</h1><p class="muted">Application windows, correction dates, admit cards, examinations and results across every government recruitment category.</p></div><button class="btn btn-quiet" id="exportCalendar">Export calendar (.ics)</button></div>
+          <div class="toolbar"><select id="deadlineRange"><option value="all">All milestones</option><option value="30">Next 30 days</option><option value="90">Next 90 days</option><option value="overdue">Overdue dates</option></select><select id="deadlineType"><option value="all">All event types</option><option>Notification</option><option>Application opens</option><option>Application deadline</option><option>Correction deadline</option><option>Admit card expected</option><option>Admit card released</option><option>Exam date</option><option>Next stage / interview</option><option>Expected result</option><option>Result declared</option></select><div class="toolbar-spacer"></div><span class="mini-summary" id="deadlineSummary">0 dates</span></div>
+          <div id="deadlineGroups" class="deadline-groups"></div>
+        </section>
+        <section class="view" id="view-notifications">
+          <div class="page-heading"><div><div class="eyebrow">NEVER MISS AN IMPORTANT MILESTONE</div><h1>Notification centre</h1><p class="muted">In-app reminders and desktop / phone browser notifications based on the dates you enter.</p></div><button class="btn btn-quiet" id="markAllRead">Mark all as read</button></div>
+          <section class="panel notification-settings-panel"><div class="panel-heading"><div><h2>Reminder preferences</h2><p class="muted">Choose how early you want to be reminded before each tracked milestone.</p></div></div><div id="reminderLeadSettings" class="reminder-lead-settings"></div><div class="notification-controls"><label class="toggle-line"><input type="checkbox" id="browserNotificationToggle"> Desktop / phone notifications while PrepPilot is open</label><button class="btn btn-primary btn-small" id="requestNotificationPermission">Enable browser notifications</button><button class="btn btn-quiet btn-small" id="testNotification">Send test notification</button></div><p class="helper-note" id="browserNotificationStatus">In-app reminders work whenever you open PrepPilot. Browser notifications require permission and a supported browser.</p></section>
+          <section class="panel notification-list-panel"><div class="panel-heading"><div><h2>Recent reminders</h2><p class="muted">Generated from your application and exam dates.</p></div><button class="text-button" id="clearReadNotifications">Clear read</button></div><div id="notificationList" class="notification-list"></div></section>
+        </section>
         <section class="view" id="view-syllabus">
           <div class="page-heading"><div><div class="eyebrow">TOPIC-BY-TOPIC CONTROL</div><h1>Syllabus tracker</h1><p class="muted">Break the syllabus into manageable topics and track mastery, not just completion.</p></div><button class="btn btn-primary" data-action="add-topic">＋ Add a topic</button></div>
           <div class="toolbar"><select id="syllabusExamFilter" aria-label="Filter syllabus by exam"></select><select id="topicStatusFilter" aria-label="Filter topics"><option value="all">All topic statuses</option><option>Not started</option><option>In progress</option><option>Revision</option><option>Done</option></select><div class="toolbar-spacer"></div><div class="mini-summary" id="syllabusSummary">0 topics</div></div>
@@ -116,7 +130,7 @@
         </section>
 
         <section class="view" id="view-settings">
-          <div class="page-heading"><div><div class="eyebrow">PORTABILITY & PRIVACY</div><h1>Data & settings</h1><p class="muted">Your tracker stores information locally in this browser. Manage backups here.</p></div></div>
+          <div class="page-heading"><div><div class="eyebrow">PORTABILITY & PRIVACY</div><h1>Data & settings</h1><p class="muted">Manage your private cloud account, notification preferences and portable backups.</p></div></div>
           <div class="settings-grid">
             <section class="panel settings-card cloud-settings"><div class="settings-symbol">☁</div><h2>Private cloud account</h2><p class="muted">Connect Supabase to enable email login, cross-device sync and private document storage. The public anon key is designed for browser use; database security comes from the SQL policies supplied with this project.</p><div class="cloud-fields"><label>Supabase project URL<input id="sbUrl" type="url" placeholder="https://your-project.supabase.co"></label><label>Supabase anon / publishable key<input id="sbKey" type="password" placeholder="sb_publishable_... or anon key"></label></div><div class="button-row"><button class="btn btn-primary" id="saveCloudConfig">Save connection</button><button class="btn btn-quiet" id="cloudSignOut">Sign out</button><button class="btn btn-quiet" id="openAuth">Open sign-in</button></div><p id="cloudStatus" class="cloud-status">Not connected. Configure a Supabase project to enable sync.</p></section>
             <section class="panel settings-card"><div class="settings-symbol">♧</div><h2>Reminder preferences</h2><p class="muted">Allow browser notifications for upcoming application deadlines and exam dates. Reminders are checked when PrepPilot is open.</p><button class="btn btn-quiet" id="enableNotifs">Enable browser notifications</button><p id="notifStatus" class="cloud-status">Notification permission not requested.</p></section>
@@ -126,7 +140,7 @@
             <section class="panel settings-card danger-card"><div class="settings-symbol">⌫</div><h2>Clear local data</h2><p class="muted">Permanently remove the data saved by this browser. Export a backup first.</p><button class="btn btn-danger" id="clearData">Clear all data</button></section>
           </div>
           <div class="notice"><strong>Privacy:</strong> the public website code does not contain your personal data. With Supabase configured, tracker records sync to a private database protected by Row Level Security, and uploaded documents live in a private storage bucket. Until cloud setup is complete, the app uses this browser's local storage.</div>
-          <div class="footer-meta">PrepPilot · Private exam preparation tracker · Version 2.0</div>
+          <div class="footer-meta">PrepPilot · Government exam preparation command centre · Version 3.0</div>
         </section>
       </div>
     </main>
@@ -140,6 +154,6 @@
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script><script src="pomodoro.js"></script><script src="cloud.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script><script src="pomodoro.js"></script><script src="cloud.js"></script><script src="advanced.js"></script>
 </body>
 </html>
