@@ -163,3 +163,17 @@ html { zoom: var(--pp-display-scale, 1); }
   .text-size-control { gap: 7px; }
   .text-size-control input[type="range"] { order: 4; flex-basis: 100%; }
 }
+
+/* PrepPilot v3.4 — resilient background Pomodoro and completion alerts. */
+.pomo-completion-alert{max-width:560px;margin:0 auto 16px;padding:13px 16px;border:1px solid #b9e5d6;border-radius:12px;background:#eaf8f2;color:#176b51;text-align:left;display:grid;gap:4px;font-size:13px}
+.pomo-completion-alert[hidden]{display:none!important}
+.pomo-completion-alert strong{font-size:14px;color:inherit}
+.pomo-completion-alert span{line-height:1.45}
+.pomo-notify-settings{max-width:560px;margin:18px auto 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fafbfe);display:grid;gap:10px;text-align:left}
+.pomo-notify-settings>label{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--ink);cursor:pointer}
+.pomo-notify-settings input[type="checkbox"]{width:16px;height:16px;accent-color:var(--blue);flex:0 0 auto}
+.pomo-notify-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:2px}
+.pomo-notify-actions>span{font-size:11px;line-height:1.45;color:var(--muted)}
+:root[data-theme="dark"] .pomo-completion-alert{background:#17392f;border-color:#28634f;color:#a4ebd0}
+:root[data-theme="dark"] .pomo-notify-settings{background:#111c2d;border-color:var(--line)}
+@media(max-width:520px){.pomo-notify-settings{padding:13px}.pomo-notify-actions{align-items:flex-start;flex-direction:column}}

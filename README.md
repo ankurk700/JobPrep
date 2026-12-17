@@ -1,6 +1,16 @@
-# PrepPilot v3.3 — Government Exam Preparation Command Centre
+# PrepPilot v3.4 — Government Exam Preparation Command Centre
 
 PrepPilot is a desktop-first, responsive tracker for government recruitment and competitive examinations across India. It can remain hosted on GitHub Pages. Personal records are stored locally until Supabase is connected; with Supabase configured, a private user account syncs the tracker across browsers and devices.
+
+
+## What's new in v3.4 — Pomodoro reliability
+
+- The timer uses an absolute finish timestamp rather than subtracting one second per interval callback, so background-tab throttling no longer slows elapsed time.
+- A dedicated Web Worker also watches the deadline; the main page timer remains as a fallback and keeps the visible clock refreshed.
+- An active focus/break phase is saved and restored after refresh. A phase that passed its deadline while PrepPilot was closed is completed when PrepPilot is opened again.
+- Enable optional browser/OS alerts for focus and break completion and an optional completion chime directly in the Pomodoro section.
+- Notifications use the service worker when available, supporting persistent notifications on mobile browsers as well as desktop.
+- No Supabase migration is required; existing Pomodoro history storage is retained.
 
 ## What's new in v3.2
 
@@ -73,3 +83,9 @@ Serve the directory on localhost (for example using VS Code Live Server). Supaba
 ## v3.2 UI preferences
 
 Theme, text scale and collapsed-sidebar preferences are device-local settings. They do not contain exam data and do not modify Supabase records. v3.2 does not require a SQL migration. See `DEPLOY-v3.2.md` for the focused update guide.
+
+## v3.4 Pomodoro reliability
+
+The Pomodoro timer now calculates remaining time from an absolute end timestamp, so throttled background-tab callbacks do not slow the countdown. A dedicated Web Worker checks the deadline, and timer state survives a refresh. Optional browser/OS notifications and a completion chime can be enabled directly from the Pomodoro screen. See `DEPLOY-v3.4.md` for deployment and notification-permission steps.
+
+Browser notifications can appear while PrepPilot is open in another tab/window. Alerts after the browser/PWA is fully closed require a separate server-side Web Push scheduler and are not included yet. No Supabase SQL migration is required.
