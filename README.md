@@ -1,4 +1,14 @@
-# PrepPilot v3.4 — Government Exam Preparation Command Centre
+# PrepPilot v3.5 — Government Exam Preparation Command Centre
+
+## What's new in v3.5 — exam-linked Pomodoro planning
+
+- Select an exam from your existing Exam tracker and add subject/topic tasks with planned Pomodoro allocations.
+- Example: RBI Grade A → Quantitative Aptitude (4 Pomodoros), General Awareness (3 Pomodoros). Start each task directly from the plan.
+- Every completed focus block updates the task count and automatically creates a main Study-log entry linked to the exam, subject and task.
+- Choose from four completion sounds, adjust volume from 10% to 100%, and preview the sound before a session. PrepPilot controls its own generated audio level; the operating-system and video-player mix still affects final audibility.
+- Independently enable automatic break start after focus and automatic focus start after a break.
+- Full JSON backup now includes Pomodoro task plans, timer preferences and history.
+
 
 PrepPilot is a desktop-first, responsive tracker for government recruitment and competitive examinations across India. It can remain hosted on GitHub Pages. Personal records are stored locally until Supabase is connected; with Supabase configured, a private user account syncs the tracker across browsers and devices.
 

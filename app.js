@@ -153,10 +153,10 @@
   };
   const render=()=>{renderOverview();renderExams();renderSyllabus();renderStudy();renderMocks();renderTasks();$('#examNavCount').textContent=data.exams.length;window.dispatchEvent(new CustomEvent('preppilot:render'));};
   const download=(name,content,mime)=>{const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);};
-  const exportBackup=()=>{let advanced={};try{advanced=JSON.parse(localStorage.getItem('preppilot_advanced_v3')||'{}')}catch{}const backup={app:'PrepPilot',version:3,exportedAt:new Date().toISOString(),data,advanced};download(`preppilot-backup-${todayISO()}.json`,JSON.stringify(backup,null,2),'application/json');toast('Backup downloaded');};
+  const exportBackup=()=>{let advanced={},pomodoro={};try{advanced=JSON.parse(localStorage.getItem('preppilot_advanced_v3')||'{}')}catch{}try{pomodoro=JSON.parse(localStorage.getItem('preppilot_pomodoro_v1')||'{}')}catch{}const backup={app:'PrepPilot',version:3,exportedAt:new Date().toISOString(),data,advanced,pomodoro};download(`preppilot-backup-${todayISO()}.json`,JSON.stringify(backup,null,2),'application/json');toast('Backup downloaded');};
   const csvCell=v=>`"${String(v??'').replace(/"/g,'""')}"`;
   const exportCSV=key=>{const arr=data[key]||[];if(!arr.length){toast('No data available to export');return;}const cols=[...new Set(arr.flatMap(o=>Object.keys(o)))];const csv=[cols.map(csvCell).join(','),...arr.map(o=>cols.map(k=>csvCell(o[k])).join(','))].join('\r\n');download(`preppilot-${key}-${todayISO()}.csv`,csv,'text/csv;charset=utf-8');toast('CSV downloaded');};
-  const importBackup=file=>{const reader=new FileReader();reader.onload=()=>{try{const obj=JSON.parse(reader.result);const incoming=obj.data||obj;if(!['exams','topics','study','mocks','tasks'].every(k=>Array.isArray(incoming[k])))throw new Error('Invalid backup');if(!confirm('This will replace all PrepPilot data currently saved in this browser. Continue?'))return;data={...data,...incoming,exams:incoming.exams,topics:incoming.topics,study:incoming.study,mocks:incoming.mocks,tasks:incoming.tasks,settings:{...data.settings,...(incoming.settings||{})},notificationHistory:Array.isArray(incoming.notificationHistory)?incoming.notificationHistory:[]};if(obj.advanced&&typeof obj.advanced==='object')localStorage.setItem('preppilot_advanced_v3',JSON.stringify(obj.advanced));save();render();toast('Backup restored successfully');}catch{toast('That file is not a valid PrepPilot backup');}};reader.readAsText(file);};
+  const importBackup=file=>{const reader=new FileReader();reader.onload=()=>{try{const obj=JSON.parse(reader.result);const incoming=obj.data||obj;if(!['exams','topics','study','mocks','tasks'].every(k=>Array.isArray(incoming[k])))throw new Error('Invalid backup');if(!confirm('This will replace all PrepPilot data currently saved in this browser. Continue?'))return;data={...data,...incoming,exams:incoming.exams,topics:incoming.topics,study:incoming.study,mocks:incoming.mocks,tasks:incoming.tasks,settings:{...data.settings,...(incoming.settings||{})},notificationHistory:Array.isArray(incoming.notificationHistory)?incoming.notificationHistory:[]};if(obj.advanced&&typeof obj.advanced==='object')localStorage.setItem('preppilot_advanced_v3',JSON.stringify(obj.advanced));if(obj.pomodoro&&typeof obj.pomodoro==='object'){localStorage.setItem('preppilot_pomodoro_v1',JSON.stringify(obj.pomodoro));window.dispatchEvent(new CustomEvent('preppilot:pomodoro-imported'));}save();render();toast('Backup restored successfully');}catch{toast('That file is not a valid PrepPilot backup');}};reader.readAsText(file);};
 
   $$('.nav-item[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
   $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.nav)));
@@ -172,6 +172,25 @@
   $('#clearData').addEventListener('click',()=>{if(confirm('This will permanently delete all locally saved exams, topics, study logs, mocks and tasks. Have you exported a backup?')){data={exams:[],topics:[],study:[],mocks:[],tasks:[],settings:{reminderLeadDays:[14,7,3,1,0],browserNotifications:false},notificationHistory:[]};localStorage.setItem('preppilot_advanced_v3',JSON.stringify({settings:{reminderLeadDays:[14,7,3,1,0],browserNotifications:false},notificationHistory:[]}));save();render();toast('Local data cleared');}});
   $('#exportStudyCsv').addEventListener('click',()=>exportCSV('study'));$('#exportMocksCsv').addEventListener('click',()=>exportCSV('mocks'));
   $$('[data-csv]').forEach(b=>b.addEventListener('click',()=>exportCSV(b.dataset.csv)));
+  // Small public bridge used by the Pomodoro module to keep completed focus
+  // blocks in the main Study log without duplicating records after a refresh.
+  window.preppilotGetExams = () => data.exams.map(e => ({ id:e.id, name:e.name, category:e.category||'' }));
+  window.preppilotAddPomodoroStudyLog = entry => {
+    if (!entry || !entry.id) return { added:false, reason:'missing-session-id' };
+    if (data.study.some(row => row.sourcePomodoroSessionId === entry.id)) return { added:false, reason:'already-logged' };
+    const minutes = Math.max(1, number(entry.minutes));
+    data.study.push({
+      id:`pomo-${entry.id}`, date:entry.date||todayISO(), examId:entry.examId||'',
+      subject:entry.subject||'General study', topic:entry.taskTitle||'',
+      hours:Number((minutes/60).toFixed(3)), pomodoros:1,
+      notes:entry.note||'Completed Pomodoro focus session',
+      sourcePomodoroSessionId:entry.id, source:'Pomodoro'
+    });
+    save(); render();
+    toast('Completed Pomodoro added to your Study log');
+    return { added:true };
+  };
+
   $('#todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
   if(!localStorage.getItem(STORAGE_KEY))save();render();
 })();
