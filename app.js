@@ -152,6 +152,18 @@
     $('#taskList').innerHTML=rows.length?rows.map(t=>`<div class="task-card ${t.status==='Done'?'is-done':''}"><input class="task-check" type="checkbox" data-task-check="${t.id}" ${t.status==='Done'?'checked':''} aria-label="Mark ${esc(t.title)} complete"/><div class="task-content"><strong>${esc(t.title)}</strong><span>${esc(examName(t.examId))} · ${esc(t.notes||t.status||'Open')}</span></div><div class="task-right"><span class="task-date">${t.dueDate?dateFmt(t.dueDate):'No date'}</span>${pill(t.priority,'priority-pill')}<button class="icon-action" data-edit="task" data-id="${t.id}">✎</button><button class="icon-action" data-delete="tasks" data-id="${t.id}">×</button></div></div>`).join(''):`<div class="task-empty">No tasks in this view. Add a small, specific next action.</div>`;
   };
   const render=()=>{renderOverview();renderExams();renderSyllabus();renderStudy();renderMocks();renderTasks();$('#examNavCount').textContent=data.exams.length;window.dispatchEvent(new CustomEvent('preppilot:render'));};
+  // Cloud startup can replace the local payload after this module has rendered.
+  // Re-read it into the live app model rather than forcing a full page reload.
+  window.preppilotReloadFromStorage = () => {
+    try {
+      const incoming = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) return;
+      data = { ...data, ...incoming };
+      ['exams','topics','study','mocks','tasks','notificationHistory'].forEach(k => { if (!Array.isArray(data[k])) data[k] = []; });
+      data.settings = { ...{reminderLeadDays:[14,7,3,1,0],browserNotifications:false}, ...(data.settings || {}) };
+      render();
+    } catch (error) { toast('Could not apply your synced data. Please reload once and check your backup.'); }
+  };
   const download=(name,content,mime)=>{const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);};
   const exportBackup=()=>{let advanced={},pomodoro={};try{advanced=JSON.parse(localStorage.getItem('preppilot_advanced_v3')||'{}')}catch{}try{pomodoro=JSON.parse(localStorage.getItem('preppilot_pomodoro_v1')||'{}')}catch{}const backup={app:'PrepPilot',version:3,exportedAt:new Date().toISOString(),data,advanced,pomodoro};download(`preppilot-backup-${todayISO()}.json`,JSON.stringify(backup,null,2),'application/json');toast('Backup downloaded');};
   const csvCell=v=>`"${String(v??'').replace(/"/g,'""')}"`;

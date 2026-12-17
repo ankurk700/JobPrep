@@ -6,6 +6,9 @@
  const status=(s)=>{if($('#cloudStatus'))$('#cloudStatus').textContent=s;if($('#authFeedback'))$('#authFeedback').textContent=s};
  const gate=(show)=>$('#authGate')?.classList.toggle('hidden',!show);
  const getLocal=()=>{try{return JSON.parse(localStorage.getItem(DATA_KEY)||'{}')}catch{return {}}};
+ // Supabase JSONB may return object keys in a different order. Compare values, not raw JSON strings.
+ const stableValue=value=>{if(Array.isArray(value))return value.map(stableValue);if(value&&typeof value==='object'){const out={};Object.keys(value).sort().forEach(k=>{out[k]=stableValue(value[k])});return out;}return value;};
+ const sameJson=(a,b)=>JSON.stringify(stableValue(a))===JSON.stringify(stableValue(b));
  const getCloudPayload=()=>{let p={...getLocal()};try{p._pomodoro=JSON.parse(localStorage.getItem('preppilot_pomodoro_v1')||'{"sessions":[]}')}catch{p._pomodoro={sessions:[]}}try{p._advanced=JSON.parse(localStorage.getItem('preppilot_advanced_v3')||'null')||{settings:{reminderLeadDays:[14,7,3,1,0],browserNotifications:false},notificationHistory:[]}}catch{p._advanced={settings:{reminderLeadDays:[14,7,3,1,0],browserNotifications:false},notificationHistory:[]}}return p};
  let cloudLoadInProgress=false;
  async function activateSession(session){
@@ -43,10 +46,10 @@
    const cloudPayload={...data.payload};
    const pomo=cloudPayload._pomodoro;delete cloudPayload._pomodoro;
    const advanced=cloudPayload._advanced;delete cloudPayload._advanced;
-   const incoming=JSON.stringify(cloudPayload);
-   if(localStorage.getItem(DATA_KEY)!==incoming){localStorage.setItem(DATA_KEY,incoming);changed=true}
-   if(pomo&&localStorage.getItem('preppilot_pomodoro_v1')!==JSON.stringify(pomo)){localStorage.setItem('preppilot_pomodoro_v1',JSON.stringify(pomo));changed=true}
-   if(advanced&&localStorage.getItem('preppilot_advanced_v3')!==JSON.stringify(advanced)){localStorage.setItem('preppilot_advanced_v3',JSON.stringify(advanced));changed=true}
+   const localPayload=getLocal();
+   if(!sameJson(localPayload,cloudPayload)){localStorage.setItem(DATA_KEY,JSON.stringify(cloudPayload));changed=true}
+   if(pomo){let localPomo={};try{localPomo=JSON.parse(localStorage.getItem('preppilot_pomodoro_v1')||'{}')}catch{}if(!sameJson(localPomo,pomo)){localStorage.setItem('preppilot_pomodoro_v1',JSON.stringify(pomo));changed=true}}
+   if(advanced){let localAdvanced={};try{localAdvanced=JSON.parse(localStorage.getItem('preppilot_advanced_v3')||'{}')}catch{}if(!sameJson(localAdvanced,advanced)){localStorage.setItem('preppilot_advanced_v3',JSON.stringify(advanced));changed=true}}
   }else{
    const payload=getCloudPayload();
    const {error:upErr}=await client.from('user_data').upsert({user_id:user.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
@@ -54,7 +57,13 @@
   }
   ready=true;localOnly=false;gate(false);status('Connected · signed in as '+user.email);loadDocs();
   if(window.location.search.includes('auth=confirm'))history.replaceState({},'',location.pathname);
-  if(changed)location.reload();
+  // Apply cloud data to the already-running modules. Never reload the page here:
+  // JSONB key ordering can differ from local JSON serialization and cause reload loops.
+  if(changed){
+   if(typeof window.preppilotReloadFromStorage==='function')window.preppilotReloadFromStorage();
+   window.dispatchEvent(new CustomEvent('preppilot:pomodoro-imported'));
+   window.dispatchEvent(new CustomEvent('preppilot:render'));
+  }
  }
  async function sync(){if(!ready||!client||!user)return;const {error}=await client.from('user_data').upsert({user_id:user.id,payload:getCloudPayload(),updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)status('Sync issue: '+error.message);else status('All changes synced · '+new Date().toLocaleTimeString());}
  // Observe writes made by the original PrepPilot app without changing its existing data model.

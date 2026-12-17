@@ -1,3 +1,7 @@
+## v3.5.1 hotfix
+
+A cloud-startup reload loop was fixed. Cloud/local payloads are now compared independent of JSON object key order, and cloud data is applied to the live UI without reloading the page. No Supabase migration required. See `DEPLOY-v3.5.1.md`.
+
 # PrepPilot v3.5 — Government Exam Preparation Command Centre
 
 ## What's new in v3.5 — exam-linked Pomodoro planning
