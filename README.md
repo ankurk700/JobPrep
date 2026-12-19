@@ -1,3 +1,9 @@
+# PrepPilot v3.6 — Study Insights & Reconciled Study Log
+
+This release repairs the Pomodoro-to-Study-Log integration by reconciling completed Pomodoro focus sessions into the Study Log using stable session IDs. It also adds daily/weekly/monthly goals, study insights (heatmap, subject breakdown, time-of-day analysis and weekly subject matrix), filters, and reorganized navigation. No Supabase SQL migration is required.
+
+See `DEPLOY-v3.6.md` for deployment guidance and `CHANGELOG-v3.6.md` for details.
+
 ## v3.5.1 hotfix
 
 A cloud-startup reload loop was fixed. Cloud/local payloads are now compared independent of JSON object key order, and cloud data is applied to the live UI without reloading the page. No Supabase migration required. See `DEPLOY-v3.5.1.md`.

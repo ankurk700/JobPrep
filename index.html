@@ -23,15 +23,17 @@
       <nav class="nav-list" aria-label="Main navigation">
         <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
         <button class="nav-item" data-view="exams"><span class="nav-icon">▤</span> Exam tracker <span class="nav-count" id="examNavCount">1</span></button>
-        <button class="nav-item" data-view="syllabus"><span class="nav-icon">▧</span> Syllabus</button>
         <button class="nav-item" data-view="study"><span class="nav-icon">◷</span> Study log</button>
+        <button class="nav-item" data-view="insights"><span class="nav-icon">▥</span> Study insights</button>
         <button class="nav-item" data-view="pomodoro"><span class="nav-icon">◉</span> Pomodoro</button>
-        <button class="nav-item" data-view="mocks"><span class="nav-icon">▥</span> Mock tests</button>
-        <button class="nav-item" data-view="planner"><span class="nav-icon">☷</span> Task planner</button>
+        <button class="nav-item" data-view="mocks"><span class="nav-icon">▤</span> Mock tests</button>
         <button class="nav-item" data-view="deadlines"><span class="nav-icon">▦</span> Deadlines & calendar</button>
         <button class="nav-item" data-view="notifications"><span class="nav-icon">♧</span> Notifications <span class="nav-count" id="notificationNavCount">0</span></button>
       </nav>
       <div class="sidebar-bottom">
+        <div class="side-label more-tools-label">MORE TOOLS</div>
+        <button class="nav-item" data-view="syllabus"><span class="nav-icon">▧</span> Syllabus</button>
+        <button class="nav-item" data-view="planner"><span class="nav-icon">☷</span> Task planner</button>
         <div class="privacy-card"><div class="privacy-icon">⌑</div><div><strong>Your data stays yours</strong><p>Private cloud sync when connected. Back up regularly.</p></div></div>
         <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Data & settings</button>
       </div>
@@ -124,10 +126,25 @@
         <section class="view" id="view-study">
           <div class="page-heading"><div><div class="eyebrow">CONSISTENCY OVER INTENSITY</div><h1>Study log</h1><p class="muted">Record focused hours, Pomodoros and what you actually covered.</p></div><button class="btn btn-primary" data-action="add-study">＋ Log a session</button></div>
           <div class="stat-grid three-stats"><article class="stat-card"><div class="stat-top"><span>Total focused time</span><span class="stat-icon blue">◷</span></div><div class="stat-value" id="studyTotal">0.0<span class="unit">h</span></div><div class="stat-foot">Across all logged days</div></article><article class="stat-card"><div class="stat-top"><span>This week's time</span><span class="stat-icon purple">▦</span></div><div class="stat-value" id="studyWeek">0.0<span class="unit">h</span></div><div class="stat-foot">Monday to Sunday</div></article><article class="stat-card"><div class="stat-top"><span>Pomodoros completed</span><span class="stat-icon green">◉</span></div><div class="stat-value" id="studyPomodoros">0</div><div class="stat-foot">Total focus blocks logged</div></article></div>
+          <section class="panel study-goals-panel">
+            <div class="panel-heading"><div><h2>Study goals</h2><p class="muted">Set realistic daily, weekly and monthly targets. Progress updates from your Study Log.</p></div><span class="pomo-plan-badge">YOUR PACE</span></div>
+            <div class="study-goal-grid">
+              <article class="study-goal-card"><div class="study-goal-top"><strong>Daily target</strong><label><input id="dailyGoalInput" type="number" min="0.5" max="16" step="0.5" value="4"> <span>hours</span></label></div><div class="study-goal-progress"><span id="dailyGoalBar"></span></div><div class="study-goal-foot"><span id="dailyGoalText">0.0 / 4 h today</span><strong id="dailyGoalPct">0%</strong></div></article>
+              <article class="study-goal-card"><div class="study-goal-top"><strong>Weekly target</strong><label><input id="weeklyGoalInput" type="number" min="1" max="100" step="1" value="28"> <span>hours</span></label></div><div class="study-goal-progress"><span id="weeklyGoalBar"></span></div><div class="study-goal-foot"><span id="weeklyGoalText">0.0 / 28 h this week</span><strong id="weeklyGoalPct">0%</strong></div></article>
+              <article class="study-goal-card"><div class="study-goal-top"><strong>Monthly target</strong><label><input id="monthlyGoalInput" type="number" min="1" max="300" step="1" value="120"> <span>hours</span></label></div><div class="study-goal-progress"><span id="monthlyGoalBar"></span></div><div class="study-goal-foot"><span id="monthlyGoalText">0.0 / 120 h this month</span><strong id="monthlyGoalPct">0%</strong></div></article>
+            </div>
+          </section>
           <section class="panel"><div class="panel-heading"><div><h2>Last 7 days</h2><p class="muted">Hours recorded per day.</p></div></div><div id="weeklyChart" class="weekly-chart"></div></section>
-          <section class="panel table-panel"><div class="panel-heading"><div><h2>Study sessions</h2><p class="muted">Your logbook, newest first.</p></div><button class="btn btn-quiet btn-small" id="exportStudyCsv">Export CSV</button></div><div class="table-wrap inner-table"><table><thead><tr><th>DATE</th><th>EXAM</th><th>SUBJECT / TOPIC</th><th>HOURS</th><th>POMODOROS</th><th>NOTES</th><th></th></tr></thead><tbody id="studyTableBody"></tbody></table><div id="studyEmpty" class="table-empty">No sessions recorded yet.</div></div></section>
+          <section class="panel table-panel"><div class="panel-heading"><div><h2>Study sessions</h2><p class="muted">Pomodoro completions and manually logged sessions in one timeline.</p></div><button class="btn btn-quiet btn-small" id="exportStudyCsv">Export CSV</button></div><div class="toolbar study-filter-toolbar"><select id="studyExamFilter" aria-label="Filter study sessions by exam"><option value="all">All exams</option></select><select id="studySubjectFilter" aria-label="Filter study sessions by subject"><option value="all">All subjects</option></select><select id="studyRangeFilter" aria-label="Filter study sessions by period"><option value="all">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div><div class="table-wrap inner-table"><table><thead><tr><th>DATE</th><th>EXAM</th><th>SUBJECT / TOPIC</th><th>HOURS</th><th>POMODOROS</th><th>TYPE</th><th>NOTES</th><th></th></tr></thead><tbody id="studyTableBody"></tbody></table><div id="studyEmpty" class="table-empty">No sessions recorded yet.</div></div></section>
         </section>
 
+        <section class="view" id="view-insights">
+          <div class="page-heading"><div><div class="eyebrow">YOUR PERSONAL STUDY DATA ROOM</div><h1>Study insights</h1><p class="muted">Understand your consistency, subject allocation and study rhythm.</p></div><div class="insight-toolbar"><select id="insightsExamFilter" aria-label="Filter insights by exam"><option value="all">All examinations</option></select><select id="insightsRangeFilter" aria-label="Insights date range"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="365">Last 12 months</option><option value="all">All time</option></select></div></div>
+          <div class="stat-grid four-stats insight-stats"><article class="stat-card"><div class="stat-top"><span>Focused time</span><span class="stat-icon blue">◷</span></div><div class="stat-value" id="insightHours">0.0<span class="unit">h</span></div><div class="stat-foot" id="insightHoursFoot">Selected period</div></article><article class="stat-card"><div class="stat-top"><span>Active days</span><span class="stat-icon green">✓</span></div><div class="stat-value" id="insightActiveDays">0</div><div class="stat-foot">Days with recorded study</div></article><article class="stat-card"><div class="stat-top"><span>Daily average</span><span class="stat-icon purple">⌁</span></div><div class="stat-value" id="insightAverage">0.0<span class="unit">h</span></div><div class="stat-foot">Across selected period</div></article><article class="stat-card"><div class="stat-top"><span>Current streak</span><span class="stat-icon amber">✦</span></div><div class="stat-value" id="insightStreak">0</div><div class="stat-foot" id="insightStreakFoot">Consecutive study days</div></article></div>
+          <section class="panel heatmap-panel"><div class="panel-heading"><div><h2>Study consistency</h2><p class="muted">Each square represents a day. More colour means more focused hours.</p></div><div class="heatmap-legend"><span>Less</span><i class="heat-0"></i><i class="heat-1"></i><i class="heat-2"></i><i class="heat-3"></i><i class="heat-4"></i><span>More</span></div></div><div id="studyHeatmap" class="study-heatmap"></div><div class="heatmap-months" id="heatmapMonths"></div></section>
+          <div class="insights-grid"><section class="panel"><div class="panel-heading"><div><h2>Time by subject</h2><p class="muted">Where your preparation hours are going.</p></div></div><div id="subjectHoursChart" class="subject-hours-chart"></div></section><section class="panel"><div class="panel-heading"><div><h2>When you study</h2><p class="muted">Study hours grouped by the recorded session timestamp; Pomodoro blocks use their completion time.</p></div></div><div id="timeOfDayChart" class="time-of-day-chart"></div></section></div>
+          <section class="panel"><div class="panel-heading"><div><h2>Weekly subject matrix</h2><p class="muted">Compare how much time you spend on each subject week by week.</p></div></div><div id="weeklySubjectMatrix" class="weekly-subject-matrix"></div></section>
+        </section>
 
         <section class="view" id="view-pomodoro">
           <div class="page-heading"><div><div class="eyebrow">FOCUSED WORK, INTENTIONAL BREAKS</div><h1>Pomodoro focus room</h1><p class="muted">Plan focused blocks by examination and subject, then let PrepPilot record every completed session.</p></div></div>
@@ -208,7 +225,7 @@
             <section class="panel settings-card danger-card"><div class="settings-symbol">⌫</div><h2>Clear local data</h2><p class="muted">Permanently remove the data saved by this browser. Export a backup first.</p><button class="btn btn-danger" id="clearData">Clear all data</button></section>
           </div>
           <div class="notice"><strong>Privacy:</strong> the public website code does not contain your personal data. With Supabase configured, tracker records sync to a private database protected by Row Level Security, and uploaded documents live in a private storage bucket. Until cloud setup is complete, the app uses this browser's local storage.</div>
-          <div class="footer-meta">PrepPilot · Government exam preparation command centre · Version 3.4</div>
+          <div class="footer-meta">PrepPilot · Government exam preparation command centre · Version 3.6</div>
         </section>
       </div>
     </main>

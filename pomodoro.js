@@ -1,4 +1,4 @@
-/* PrepPilot Pomodoro v3.5
+/* PrepPilot Pomodoro v3.6
  * Absolute-deadline timer, configurable finish sounds, automatic phase starts,
  * exam-linked subject plans, and idempotent Study-log integration.
  */

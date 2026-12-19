@@ -44,11 +44,22 @@
   let changed=false;
   if(data?.payload){
    const cloudPayload={...data.payload};
-   const pomo=cloudPayload._pomodoro;delete cloudPayload._pomodoro;
+   const cloudPomo=cloudPayload._pomodoro;delete cloudPayload._pomodoro;
    const advanced=cloudPayload._advanced;delete cloudPayload._advanced;
    const localPayload=getLocal();
+   // Preserve local Pomodoro-derived Study Log rows when the cloud copy predates
+   // the timer-to-study bridge. These rows are merged by their stable session ID.
+   const cloudStudy=Array.isArray(cloudPayload.study)?cloudPayload.study:[];
+   const localStudy=Array.isArray(localPayload.study)?localPayload.study:[];
+   const studyIds=new Set(cloudStudy.flatMap(r=>[r.sourcePomodoroSessionId,r.id,r.id?.startsWith('pomo-')?r.id.slice(5):null]).filter(Boolean));
+   localStudy.filter(r=>r.source==='Pomodoro'||r.sourcePomodoroSessionId).forEach(r=>{const id=r.sourcePomodoroSessionId||r.id;if(id&&!studyIds.has(id)&&!studyIds.has(r.id)){cloudStudy.push(r);studyIds.add(id);studyIds.add(r.id)}});
+   cloudPayload.study=cloudStudy;
    if(!sameJson(localPayload,cloudPayload)){localStorage.setItem(DATA_KEY,JSON.stringify(cloudPayload));changed=true}
-   if(pomo){let localPomo={};try{localPomo=JSON.parse(localStorage.getItem('preppilot_pomodoro_v1')||'{}')}catch{}if(!sameJson(localPomo,pomo)){localStorage.setItem('preppilot_pomodoro_v1',JSON.stringify(pomo));changed=true}}
+   if(cloudPomo){let localPomo={};try{localPomo=JSON.parse(localStorage.getItem('preppilot_pomodoro_v1')||'{}')}catch{}const mergedPomo={...cloudPomo};
+    const sessions=[...(Array.isArray(cloudPomo.sessions)?cloudPomo.sessions:[])];const sessionIds=new Set(sessions.map(x=>x.id).filter(Boolean));(Array.isArray(localPomo.sessions)?localPomo.sessions:[]).forEach(x=>{if(x.id&&!sessionIds.has(x.id)){sessions.push(x);sessionIds.add(x.id)}});mergedPomo.sessions=sessions;
+    const tasks=[...(Array.isArray(cloudPomo.plannedTasks)?cloudPomo.plannedTasks:[])];const taskIds=new Set(tasks.map(x=>x.id).filter(Boolean));(Array.isArray(localPomo.plannedTasks)?localPomo.plannedTasks:[]).forEach(x=>{if(x.id&&!taskIds.has(x.id)){tasks.push(x);taskIds.add(x.id)}});mergedPomo.plannedTasks=tasks;
+    if(!sameJson(localPomo,mergedPomo)){localStorage.setItem('preppilot_pomodoro_v1',JSON.stringify(mergedPomo));changed=true}
+   }
    if(advanced){let localAdvanced={};try{localAdvanced=JSON.parse(localStorage.getItem('preppilot_advanced_v3')||'{}')}catch{}if(!sameJson(localAdvanced,advanced)){localStorage.setItem('preppilot_advanced_v3',JSON.stringify(advanced));changed=true}}
   }else{
    const payload=getCloudPayload();
